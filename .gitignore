@@ -1,0 +1,8 @@
+# IDE · OS
+.idea/
+*.iml
+.vscode/
+.DS_Store
+# 비밀 정보
+.env
+.env.local
