@@ -1,2 +1,6 @@
 # blog-project
-깃 협업을 위한 실습 프로젝트 - 블로그
+React + Spring Boot 팀 블로그
+
+
+## 실행 방법
+(작성 예정)
