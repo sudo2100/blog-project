@@ -1,6 +1,6 @@
+import axios from "axios";
 import { useEffect, useState } from "react";
-
-const API_URL = import.meta.env.VITE_API_URL
+import api from "../api/api";
 
 interface Post {
   id: number;
@@ -13,14 +13,14 @@ const PostList = () => {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    fetch(`${API_URL}/api/posts`)
-      .then(res => {
-        if(!res.ok) throw new Error(`HTTP ${res.status}`);
-        return res.json();
-      })
-      .then(setPosts)
+    api.get<Post[]>("/posts")
+      .then(res => setPosts(res.data))
       .catch((e: unknown) => {
-        setError(e instanceof Error ? e.message : "알 수 없는 오류가 발생했습니다.");
+        if (axios.isAxiosError(e) && e.response) {
+          setError(`HTTP ${e.response.status}`);
+        } else {
+          setError(e instanceof Error ? e.message : "알 수 없는 오류가 발생했습니다.");
+        }
       });
   }, [])
 
@@ -28,11 +28,12 @@ const PostList = () => {
   if (posts.length === 0) return <p>글이 없습니다.</p>
  
   return(
-    <div>
+    <div className="container">
       <ul>
         {posts.map(post => (
           <li key={post.id}>
-            <b>{post.title}</b> - {post.content}
+            <b>{post.title}</b> - 
+              <span style={{whiteSpace: 'pre-line'}}>{post.content}</span>
           </li>
         ))}
       </ul>
