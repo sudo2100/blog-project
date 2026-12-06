@@ -1,6 +1,6 @@
 import { useState, type ChangeEvent, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
-import api from "../api/api";
+import api, { isUnauthorized } from "../api/api";
 
 interface PostForm{
   title: string;
@@ -33,6 +33,11 @@ const PostWrite = () => {
       navigate('/posts');
 
     }catch(err){
+      if(isUnauthorized(err)){
+        alert("로그인이 필요합니다.");
+        navigate('/login', { state: { from: '/post/new' } });
+        return;
+      }
       alert("글 등록 중 오류 발생!")
     }
   }

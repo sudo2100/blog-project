@@ -8,7 +8,6 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 import java.util.Map;
 
-@CrossOrigin(origins = "http://localhost:5173")
 @RequestMapping("/api")
 @RequiredArgsConstructor
 @RestController
@@ -28,6 +27,8 @@ public class UserController {
 
     @GetMapping("/users")
     public List<UserResponse> list(){
-        return userRepository.findAll().stream().map(UserResponse::from).toList();
+        return userRepository.findAll().stream()
+                .map(UserResponse::from)
+                .toList();
     }
 }

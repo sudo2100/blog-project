@@ -1,4 +1,3 @@
-
 import { BrowserRouter, Routes, Route } from 'react-router-dom'
 import './App.css'
 import PostList from './post/PostList'
@@ -6,21 +5,27 @@ import PostWrite from './post/PostWrite'
 import Header from './layouts/Header'
 import Main from './layouts/Main'
 import PostDetail from './post/PostDetail'
+import AuthProvider from './auth/AuthProvider'
+import Login from './auth/Login'
+import RequireAuth from './auth/RequireAuth'
 
 function App() {
 
   return (
-    <BrowserRouter>
-      <Header />
-      <main className='container pb-5'>
-        <Routes>
-          <Route path='/' element={<Main />} />
-          <Route path='/posts' element={<PostList />} />
-          <Route path='/post/new' element={<PostWrite />} />
-          <Route path='/posts/:id' element={<PostDetail />} />
-        </Routes>
-      </main>
-    </BrowserRouter>
+    <AuthProvider>
+      <BrowserRouter>
+        <Header />
+        <main className='container pb-5'>
+          <Routes>
+            <Route path='/' element={<Main />} />
+            <Route path='/login' element={<Login />} />
+            <Route path='/posts' element={<PostList />} />
+            <Route path='/post/new' element={<RequireAuth><PostWrite /></RequireAuth>} />
+            <Route path='/posts/:id' element={<PostDetail />} />
+          </Routes>
+        </main>
+      </BrowserRouter>
+    </AuthProvider>
   )
 }
 
