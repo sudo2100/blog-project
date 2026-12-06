@@ -6,7 +6,6 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 
-@CrossOrigin(origins = "http://localhost:5173")
 @RequestMapping("/api/posts")
 @RestController
 public class PostController {
