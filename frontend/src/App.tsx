@@ -9,6 +9,8 @@ import AuthProvider from './auth/AuthProvider'
 import Login from './auth/Login'
 import Signup from './auth/Signup'
 import RequireAuth from './auth/RequireAuth'
+import RequireAdmin from './admin/RequireAdmin'
+import AdminPage from './admin/AdminPage'
 
 function App() {
 
@@ -24,6 +26,7 @@ function App() {
             <Route path='/posts' element={<PostList />} />
             <Route path='/post/new' element={<RequireAuth><PostWrite /></RequireAuth>} />
             <Route path='/posts/:id' element={<PostDetail />} />
+            <Route path='/admin' element={<RequireAdmin><AdminPage /></RequireAdmin>} />
           </Routes>
         </main>
       </BrowserRouter>

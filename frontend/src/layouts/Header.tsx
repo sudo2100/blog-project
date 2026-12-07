@@ -22,6 +22,9 @@ const Header = () => {
         {user ? (
           <>
             <span className="me-2">{user.username}님</span>
+            {user.role === "ADMIN" && (
+              <Link to='/admin' className="btn btn-sm btn-outline-danger me-1">관리자</Link>
+            )}
             <button className="btn btn-sm btn-outline-secondary" onClick={handleLogout}>로그아웃</button>
           </>
         ) : (
