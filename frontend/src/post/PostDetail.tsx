@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import type { Post } from "./PostList";
 import api, { getErrorMessage } from "../api/api";
 
@@ -8,7 +8,6 @@ const PostDetail = () => {
   const [post, setPost] = useState<Post | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  const navigate = useNavigate();
 
   useEffect(() => {
     api.get<Post>(`/posts/${id}`)
