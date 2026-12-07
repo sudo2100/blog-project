@@ -4,8 +4,13 @@ import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import org.springframework.data.annotation.CreatedDate;
+import org.springframework.data.jpa.domain.support.AuditingEntityListener;
+
+import java.time.LocalDateTime;
 
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
+@EntityListeners(AuditingEntityListener.class)
 @Getter
 @Entity
 public class Post {
@@ -19,8 +24,16 @@ public class Post {
     @Column(length = 2000)
     private String content;
 
-    public Post(String title, String content){
+    /** 작성자 아이디 (users.username 과 논리적으로 연결, FK 없음) */
+    @Column(length = 30)
+    private String writer;
+
+    @CreatedDate
+    private LocalDateTime createdAt;
+
+    public Post(String title, String content, String writer){
         this.title = title;
         this.content = content;
+        this.writer = writer;
     }
 }
