@@ -1,12 +1,34 @@
 
 import axios from "axios";
+import { tokenStorage } from "../auth/tokenStorage";
+
+// .env 가 없어서 VITE_API_URL 이 비어 있으면 "undefined/api" 로 요청이 가서
+// Vite 의 index.html 이 응답으로 돌아온다. 이를 막기 위해 기본값을 둔다.
+const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:8080";
 
 const api = axios.create({
-  baseURL: `${import.meta.env.VITE_API_URL}/api`,
-  // 세션 쿠키(JSESSIONID)를 함께 보내기 위해 필요.
-  // JWT 로 바꾸면 이 옵션 대신 Authorization 헤더를 붙이는 인터셉터를 추가하면 된다.
-  withCredentials: true,
+  baseURL: `${API_URL}/api`,
 });
+
+// 모든 요청에 저장된 토큰을 Authorization 헤더로 붙인다
+api.interceptors.request.use(config => {
+  const token = tokenStorage.get();
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`;
+  }
+  return config;
+});
+
+// 토큰이 만료되었거나 잘못되어 401 이 오면 저장된 토큰을 지운다
+api.interceptors.response.use(
+  res => res,
+  err => {
+    if (axios.isAxiosError(err) && err.response?.status === 401) {
+      tokenStorage.clear();
+    }
+    return Promise.reject(err);
+  }
+);
 
 //에러 처리
 export function getErrorMessage(err: unknown): string{
