@@ -11,3 +11,8 @@ spring:
 jwt:
   secret: ${JWT_SECRET:Wo0TK7RI9FkQ4PgLOIkopQUET7fHmwr/E1W5z5XrGaxpEHA5lX+1Tjx85i85VgdA}
   expiration-ms: 3600000 # 1시간
+
+# 기본 관리자 계정 (없으면 시작 시 생성, 운영에서는 ADMIN_PASSWORD 환경변수로 변경)
+admin:
+  username: ${ADMIN_USERNAME:admin}
+  password: ${ADMIN_PASSWORD:admin1234}

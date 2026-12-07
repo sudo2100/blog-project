@@ -38,4 +38,8 @@ public class User {
         this.password = password;
         this.role = role;
     }
+
+    public void changeRole(String role){
+        this.role = role;
+    }
 }
