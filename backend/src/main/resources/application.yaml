@@ -6,3 +6,8 @@ spring:
   h2:
     console:
       enabled: true
+
+# JWT 설정 (운영에서는 반드시 환경변수 JWT_SECRET 으로 비밀키를 주입할 것)
+jwt:
+  secret: ${JWT_SECRET:Wo0TK7RI9FkQ4PgLOIkopQUET7fHmwr/E1W5z5XrGaxpEHA5lX+1Tjx85i85VgdA}
+  expiration-ms: 3600000 # 1시간

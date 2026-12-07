@@ -25,7 +25,10 @@ const Header = () => {
             <button className="btn btn-sm btn-outline-secondary" onClick={handleLogout}>로그아웃</button>
           </>
         ) : (
-          <Link to='/login' className="btn btn-sm btn-outline-primary">로그인</Link>
+          <>
+            <Link to='/login' className="btn btn-sm btn-outline-primary me-1">로그인</Link>
+            <Link to='/signup' className="btn btn-sm btn-primary">회원가입</Link>
+          </>
         )}
       </div>
     </div>

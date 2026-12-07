@@ -1,9 +1,8 @@
 package com.example.blog.auth;
 
+import com.example.blog.auth.jwt.JwtProvider;
 import com.example.blog.user.UserRepository;
 import com.example.blog.user.UserResponse;
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -11,32 +10,24 @@ import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.AuthenticationException;
-import org.springframework.security.core.context.SecurityContext;
-import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.web.context.SecurityContextRepository;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
 
 /**
- * 로그인 / 현재 사용자 조회 API.
- * 로그아웃은 SecurityConfig 의 logout 설정(POST /api/auth/logout)이 처리한다.
- *
- * JWT 로 전환할 때는 login() 에서 SecurityContext 를 세션에 저장하는 대신
- * 토큰을 만들어 응답하도록 바꾸면 된다. (요청/응답 형식은 그대로 유지 가능)
+ * 로그인(토큰 발급) / 현재 사용자 조회 API.
+ * JWT 는 서버에 상태를 저장하지 않으므로 로그아웃은 클라이언트가 토큰을 버리는 것으로 처리한다.
  */
 @RequestMapping("/api/auth")
 @RequiredArgsConstructor
 @RestController
 public class AuthController {
     private final AuthenticationManager authenticationManager;
-    private final SecurityContextRepository securityContextRepository;
+    private final JwtProvider jwtProvider;
     private final UserRepository userRepository;
 
     @PostMapping("/login")
-    public ResponseEntity<?> login(@RequestBody LoginRequest request,
-                                   HttpServletRequest httpRequest,
-                                   HttpServletResponse httpResponse) {
+    public ResponseEntity<?> login(@RequestBody LoginRequest request) {
         Authentication authentication;
         try {
             authentication = authenticationManager.authenticate(
@@ -46,16 +37,9 @@ public class AuthController {
                     .body(Map.of("error", "아이디 또는 비밀번호가 올바르지 않습니다."));
         }
 
-        // 세션 고정 공격 방지: 로그인 전 세션이 있었다면 세션 ID를 새로 발급
-        if (httpRequest.getSession(false) != null) {
-            httpRequest.changeSessionId();
-        }
-        // 인증 정보를 SecurityContext 에 담고 세션에 저장 (세션 방식의 핵심)
-        SecurityContext context = SecurityContextHolder.createEmptyContext();
-        context.setAuthentication(authentication);
-        SecurityContextHolder.setContext(context);
-        securityContextRepository.saveContext(context, httpRequest, httpResponse);
-        return ResponseEntity.ok(findUser(authentication.getName()));
+        String token = jwtProvider.createToken(authentication);
+        return ResponseEntity.ok(new LoginResponse(
+                token, "Bearer", jwtProvider.getExpirationMs() / 1000, findUser(authentication.getName())));
     }
 
     @GetMapping("/me")

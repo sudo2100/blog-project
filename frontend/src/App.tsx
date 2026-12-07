@@ -7,6 +7,7 @@ import Main from './layouts/Main'
 import PostDetail from './post/PostDetail'
 import AuthProvider from './auth/AuthProvider'
 import Login from './auth/Login'
+import Signup from './auth/Signup'
 import RequireAuth from './auth/RequireAuth'
 
 function App() {
@@ -19,6 +20,7 @@ function App() {
           <Routes>
             <Route path='/' element={<Main />} />
             <Route path='/login' element={<Login />} />
+            <Route path='/signup' element={<Signup />} />
             <Route path='/posts' element={<PostList />} />
             <Route path='/post/new' element={<RequireAuth><PostWrite /></RequireAuth>} />
             <Route path='/posts/:id' element={<PostDetail />} />

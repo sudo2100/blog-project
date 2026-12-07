@@ -1,5 +1,7 @@
 package com.example.blog.config;
 
+import com.example.blog.auth.jwt.JwtAuthenticationFilter;
+import com.example.blog.auth.jwt.JwtProvider;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -14,9 +16,9 @@ import org.springframework.security.config.annotation.web.configurers.AbstractHt
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
-import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
-import org.springframework.security.web.context.SecurityContextRepository;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
@@ -26,15 +28,10 @@ import java.io.IOException;
 import java.util.List;
 
 /**
- * 인증/인가 설정.
- * - 세션 기반 로그인 (SecurityContext 를 HttpSession 에 저장)
- * - 리다이렉트/로그인 폼 없이 모두 JSON 으로 응답 (401, 403, 로그아웃 200)
- *
- * JWT 로 전환할 때 바꿀 곳:
- *   1) securityContextRepository() → 세션 대신 NullSecurityContextRepository / STATELESS
- *   2) JWT 검증 필터를 addFilterBefore(...) 로 추가
- *   3) logout 설정 제거(또는 토큰 블랙리스트 처리)
- *   AuthController 의 login() 응답만 토큰으로 바꾸면 나머지(엔드포인트, 권한 규칙)는 그대로.
+ * 인증/인가 설정 (JWT, stateless)
+ * - POST /api/auth/login 에서 토큰 발급 (AuthController)
+ * - 이후 요청은 Authorization: Bearer {토큰} 헤더로 인증 (JwtAuthenticationFilter)
+ * - 리다이렉트/로그인 폼 없이 모두 JSON 으로 응답 (401, 403)
  */
 @Configuration
 @EnableWebSecurity
@@ -43,13 +40,15 @@ public class SecurityConfig {
     private static final String FRONTEND_ORIGIN = "http://localhost:5173";
 
     @Bean
-    public SecurityFilterChain filterChain(HttpSecurity http) {
+    public SecurityFilterChain filterChain(HttpSecurity http, JwtProvider jwtProvider) {
         http
                 .csrf(AbstractHttpConfigurer::disable)
                 .cors(cors -> cors.configurationSource(corsConfigurationSource()))
                 .formLogin(AbstractHttpConfigurer::disable)
                 .httpBasic(AbstractHttpConfigurer::disable)
-                .securityContext(sc -> sc.securityContextRepository(securityContextRepository()))
+                // 세션을 만들지도, 쓰지도 않는다 (매 요청을 토큰으로만 인증)
+                .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .addFilterBefore(new JwtAuthenticationFilter(jwtProvider), UsernamePasswordAuthenticationFilter.class)
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .requestMatchers("/", "/error").permitAll()
@@ -64,21 +63,8 @@ public class SecurityConfig {
                         // 권한 부족 → 403 JSON
                         .accessDeniedHandler((req, res, e) ->
                                 writeJson(res, HttpStatus.FORBIDDEN, "권한이 없습니다."))
-                )
-                .logout(logout -> logout
-                        .logoutUrl("/api/auth/logout")
-                        .invalidateHttpSession(true)
-                        .deleteCookies("JSESSIONID")
-                        .logoutSuccessHandler((req, res, auth) ->
-                                writeJson(res, HttpStatus.OK, null))
                 );
         return http.build();
-    }
-
-    /** 로그인 시 인증 정보를 어디에 저장할지. 지금은 세션. */
-    @Bean
-    public SecurityContextRepository securityContextRepository() {
-        return new HttpSessionSecurityContextRepository();
     }
 
     @Bean
@@ -94,14 +80,13 @@ public class SecurityConfig {
         return new BCryptPasswordEncoder();
     }
 
-    /** 세션 쿠키를 주고받으려면 allowCredentials=true 가 필요하다. */
+    /** 토큰은 Authorization 헤더로 보내므로 쿠키(credentials)는 필요 없다. */
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration config = new CorsConfiguration();
         config.setAllowedOrigins(List.of(FRONTEND_ORIGIN));
         config.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
         config.setAllowedHeaders(List.of("*"));
-        config.setAllowCredentials(true);
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/api/**", config);
         return source;
