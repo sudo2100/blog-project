@@ -1,11 +1,27 @@
 spring:
   application:
     name: blog
+
+  datasource:
+    url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3308}/${DB_NAME:boarddb}?serverTimezone=Asia/Seoul&characterEncoding=UTF-8
+    username: ${DB_USERNAME:springuser}
+    password: ${DB_PASSWORD:spring1234}
+
   jpa:
-    defer-datasource-initialization: true
+    hibernate:
+      ddl-auto: update          # 엔티티를 보고 테이블을 만들고, 바뀐 컬럼을 추가 (6단원)
+    show-sql: true              # 실행되는 SQL을 콘솔에 출력
+    properties:
+      hibernate:
+        format_sql: true        # SQL을 보기 좋게 줄바꿈
+
+  sql:
+    init:
+      mode: never             # data.sql 실행 안 함 (7단원에서 다룸)
+
   h2:
     console:
-      enabled: true
+      enabled: false          # MySQL을 쓸 때는 H2 콘솔 끄기
 
 # JWT 설정 (운영에서는 반드시 환경변수 JWT_SECRET 으로 비밀키를 주입할 것)
 jwt:
