@@ -41,7 +41,6 @@ public class PostController {
         return postRepository.save(new Post(request.title(), request.content(), authentication.getName()));
     }
 
-    /** 글 수정: 작성자 본인 또는 ADMIN (아니면 403) */
     @PutMapping("/{id}")
     public Post update(@PathVariable Long id, @RequestBody PostRequest request, Authentication authentication){
         return postService.update(id, request, authentication);
