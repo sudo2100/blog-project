@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import type { Post } from "./PostList";
 import api, { getErrorMessage } from "../api/api";
 import { useAuth } from "../auth/AuthContext";
-import { canEditPost } from "./postPermission";
+import { canDeletePost, canEditPost } from "./postPermission";
 
 const PostDetail = () => {
   const {id} = useParams();
@@ -47,10 +47,10 @@ const PostDetail = () => {
 
         <Link to='/posts' className="btn btn-secondary btn-sm me-1">목록</Link>
         {canEditPost(user, post) && (
-          <>
-            <Link to={`/posts/${post.id}/edit`} className="btn btn-primary btn-sm me-1">수정</Link>
-            <button className="btn btn-danger btn-sm" onClick={handleDelete}>삭제</button>
-          </>
+          <Link to={`/posts/${post.id}/edit`} className="btn btn-primary btn-sm me-1">수정</Link>
+        )}
+        {canDeletePost(user, post) && (
+          <button className="btn btn-danger btn-sm" onClick={handleDelete}>삭제</button>
         )}
       </article>
 

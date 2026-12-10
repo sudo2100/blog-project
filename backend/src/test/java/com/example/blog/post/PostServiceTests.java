@@ -48,6 +48,18 @@ class PostServiceTests {
     }
 
     @Test
+    void 관리자도_남의_글은_수정할_수_없다() {
+        assertThrows(AccessDeniedException.class,
+                () -> postService.update(post.getId(), new PostRequest("x", "y"), auth("admin", "ADMIN")));
+    }
+
+    @Test
+    void 작성자는_삭제할_수_있다() {
+        postService.delete(post.getId(), auth("writer1", "USER"));
+        assertFalse(postRepository.existsById(post.getId()));
+    }
+
+    @Test
     void 제목이_비면_수정할_수_없다() {
         assertThrows(IllegalArgumentException.class,
                 () -> postService.update(post.getId(), new PostRequest(" ", "y"), auth("writer1", "USER")));

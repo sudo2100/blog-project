@@ -22,7 +22,7 @@ const PostEdit = () => {
     api.get<Post>(`/posts/${id}`)
       .then(res => {
         if(!canEditPost(user, res.data)){
-          setError("작성자 또는 관리자만 수정할 수 있습니다.");
+          setError("작성자만 수정할 수 있습니다.");
           return;
         }
         setForm({ title: res.data.title, content: res.data.content ?? '' });
