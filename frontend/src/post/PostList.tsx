@@ -6,6 +6,8 @@ export interface Post {
   id: number;
   title: string;
   content: string;
+  writer: string | null;
+  createdAt: string | null;
 }
 
 const PostList = () => {

@@ -5,6 +5,7 @@ import PostWrite from './post/PostWrite'
 import Header from './layouts/Header'
 import Main from './layouts/Main'
 import PostDetail from './post/PostDetail'
+import PostEdit from './post/PostEdit'
 import AuthProvider from './auth/AuthProvider'
 import Login from './auth/Login'
 import Signup from './auth/Signup'
@@ -26,6 +27,7 @@ function App() {
             <Route path='/posts' element={<PostList />} />
             <Route path='/post/new' element={<RequireAuth><PostWrite /></RequireAuth>} />
             <Route path='/posts/:id' element={<PostDetail />} />
+            <Route path='/posts/:id/edit' element={<RequireAuth><PostEdit /></RequireAuth>} />
             <Route path='/admin' element={<RequireAdmin><AdminPage /></RequireAdmin>} />
           </Routes>
         </main>
