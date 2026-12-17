@@ -1,6 +1,6 @@
 import { useState, type ChangeEvent, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
-import api, { isUnauthorized } from "../api/api";
+import api, { getErrorMessage, isUnauthorized } from "../api/api";
 
 interface PostForm{
   title: string;
@@ -28,7 +28,7 @@ const PostWrite = () => {
     }
 
     try{
-      await api.post<PostForm>('/posts', form);
+      await api.post('/posts', form);
       alert("등록되었습니다.");
       navigate('/posts');
 
@@ -38,7 +38,7 @@ const PostWrite = () => {
         navigate('/login', { state: { from: '/post/new' } });
         return;
       }
-      alert("글 등록 중 오류 발생!")
+      alert(getErrorMessage(err));   // 서버가 보낸 { error } 메시지 (예: 제목을 입력하세요.)
     }
   }
 
@@ -57,10 +57,11 @@ const PostWrite = () => {
               value={form.content} onChange={handleChange} />
         </div>
         <button type="submit" className="btn btn-primary me-1">등록</button>
-        <button className="btn btn-secondary" onClick={() => navigate(-1)}>취소</button>
+        {/* type="button" 이 없으면 form 안의 버튼은 submit 이 되어 취소를 눌러도 글이 등록된다 */}
+        <button type="button" className="btn btn-secondary" onClick={() => navigate(-1)}>취소</button>
       </form>
     </div>
   )
 }
 
-export default PostWrite;
+export default PostWrite;

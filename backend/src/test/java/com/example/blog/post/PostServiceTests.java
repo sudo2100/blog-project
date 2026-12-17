@@ -36,9 +36,9 @@ class PostServiceTests {
 
     @Test
     void 작성자는_수정할_수_있다() {
-        Post updated = postService.update(post.getId(), new PostRequest("새 제목", "새 내용"), auth("writer1", "USER"));
-        assertEquals("새 제목", updated.getTitle());
-        assertEquals("새 내용", updated.getContent());
+        PostResponse updated = postService.update(post.getId(), new PostRequest("새 제목", "새 내용"), auth("writer1", "USER"));
+        assertEquals("새 제목", updated.title());
+        assertEquals("새 내용", updated.content());
     }
 
     @Test
@@ -82,5 +82,26 @@ class PostServiceTests {
     void 없는_글은_404() {
         assertThrows(NoSuchElementException.class,
                 () -> postService.delete(-1L, auth("writer1", "USER")));
+    }
+
+    @Test
+    void 글쓴이는_로그인_아이디로_저장된다() {
+        PostResponse saved = postService.create(new PostRequest("  새 글  ", "내용"), "kim");
+        assertEquals("새 글", saved.title());     // 앞뒤 공백 제거
+        assertEquals("kim", saved.writer());
+    }
+
+    @Test
+    void 제목이_없으면_등록할_수_없다() {
+        assertThrows(IllegalArgumentException.class,
+                () -> postService.create(new PostRequest(null, "내용"), "kim"));
+        assertThrows(IllegalArgumentException.class,
+                () -> postService.create(new PostRequest("   ", "내용"), "kim"));
+    }
+
+    @Test
+    void 목록은_최신_글부터() {
+        PostResponse newer = postService.create(new PostRequest("나중 글", "내용"), "kim");
+        assertEquals(newer.id(), postService.findAll().get(0).id());
     }
 }

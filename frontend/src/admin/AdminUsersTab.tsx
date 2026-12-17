@@ -2,7 +2,8 @@ import { useCallback, useEffect, useState } from "react";
 import { getErrorMessage } from "../api/api";
 import { useAuth } from "../auth/AuthContext";
 import type { User } from "../auth/authApi";
-import { adminApi, formatDate, type Role } from "./adminApi";
+import { adminApi, type Role } from "./adminApi";
+import { formatDate } from "../utils/dateUtils";
 import RoleBadge from "./RoleBadge";
 
 const AdminUsersTab = () => {

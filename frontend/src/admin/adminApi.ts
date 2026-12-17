@@ -28,8 +28,3 @@ export const adminApi = {
   posts: () => api.get<AdminPost[]>("/admin/posts").then(res => res.data),
   deletePost: (id: number) => api.delete<{ id: number }>(`/admin/posts/${id}`).then(res => res.data),
 };
-
-// "2026-12-07T21:16:48.43" → "2026-12-07 21:16"
-export function formatDate(value: string | null): string {
-  return value ? value.slice(0, 16).replace("T", " ") : "-";
-}

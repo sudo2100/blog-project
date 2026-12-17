@@ -2,33 +2,24 @@ package com.example.blog.user;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
 import java.util.Map;
 
+/**
+ * 회원가입 API.
+ * 회원 목록은 관리자만 보도록 /api/admin/users 로 옮겼다. (예전 GET /api/users 는 비로그인도 볼 수 있었음)
+ * 입력값 오류(IllegalArgumentException)는 GlobalExceptionHandler 가 400 으로 바꾼다.
+ */
 @RequestMapping("/api")
 @RequiredArgsConstructor
 @RestController
 public class UserController {
     private final UserService userService;
-    private final UserRepository userRepository;
 
     @PostMapping("/signup")
-    public ResponseEntity<?> signup(@RequestBody AddUserRequest request){
-        try{
-            Long id = userService.save(request);
-            return ResponseEntity.status(HttpStatus.CREATED).body(Map.of("id", id));
-        }catch (IllegalArgumentException e){
-            return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
-        }
-    }
-
-    @GetMapping("/users")
-    public List<UserResponse> list(){
-        return userRepository.findAll().stream()
-                .map(UserResponse::from)
-                .toList();
+    @ResponseStatus(HttpStatus.CREATED)
+    public Map<String, Long> signup(@RequestBody AddUserRequest request){
+        return Map.of("id", userService.save(request));
     }
 }

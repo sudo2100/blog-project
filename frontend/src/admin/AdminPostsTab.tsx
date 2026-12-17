@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { getErrorMessage } from "../api/api";
-import { adminApi, formatDate, type AdminPost } from "./adminApi";
+import { adminApi, type AdminPost } from "./adminApi";
+import { formatDate } from "../utils/dateUtils";
 
 const AdminPostsTab = () => {
   const [posts, setPosts] = useState<AdminPost[] | null>(null);
