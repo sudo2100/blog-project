@@ -52,8 +52,9 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .requestMatchers("/", "/error").permitAll()
-                        .requestMatchers("/api/auth/login", "/api/signup", "/api/users").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/posts/**").permitAll()
+                        .requestMatchers("/api/auth/login", "/api/signup").permitAll()
+                        // (회원 목록 GET /api/users 는 누구나 볼 수 있어서 삭제 → 관리자 API /api/admin/users 사용)
+                        .requestMatchers(HttpMethod.GET, "/api/posts/**").permitAll() //댓글 목록도 여기
                         // 관리자 API: ROLE_ADMIN 만 (아니면 403)
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")
                         .anyRequest().authenticated()

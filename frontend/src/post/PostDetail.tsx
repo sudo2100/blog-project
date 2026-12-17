@@ -4,6 +4,7 @@ import type { Post } from "./PostList";
 import api, { getErrorMessage } from "../api/api";
 import { useAuth } from "../auth/AuthContext";
 import { canDeletePost, canEditPost } from "./postPermission";
+import CommentSection from "../comment/CommentSection";
 
 const PostDetail = () => {
   const {id} = useParams();
@@ -52,8 +53,10 @@ const PostDetail = () => {
         {canDeletePost(user, post) && (
           <button className="btn btn-danger btn-sm" onClick={handleDelete}>삭제</button>
         )}
-      </article>
 
+        {/* 댓글 섹션 */}
+        <CommentSection postId={post.id} />
+      </article>
     </div>
   )
 }

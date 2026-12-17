@@ -1,5 +1,6 @@
 package com.example.blog.admin;
 
+import com.example.blog.comment.CommentRepository;
 import com.example.blog.post.PostRepository;
 import com.example.blog.user.User;
 import com.example.blog.user.UserRepository;
@@ -24,6 +25,7 @@ public class AdminService {
 
     private final UserRepository userRepository;
     private final PostRepository postRepository;
+    private final CommentRepository commentRepository;
 
     public AdminDashboardResponse dashboard() {
         return new AdminDashboardResponse(
@@ -62,6 +64,8 @@ public class AdminService {
         if (user.getUsername().equals(loginUsername)) {
             throw new IllegalArgumentException("자기 자신은 삭제할 수 없습니다.");
         }
+        commentRepository.deleteByWriter(user.getUsername());   // 이 회원이 쓴 댓글
+        commentRepository.deleteByPostWriter(user.getUsername());  // 이 회원 글에 달린 댓글
         long deletedPosts = postRepository.deleteByWriter(user.getUsername());
         userRepository.delete(user);
         return deletedPosts;
@@ -72,6 +76,7 @@ public class AdminService {
         if (!postRepository.existsById(postId)) {
             throw new NoSuchElementException("글을 찾을 수 없습니다.");
         }
+        commentRepository.deleteByPostId(postId);  //댓글 먼저(외래 키)
         postRepository.deleteById(postId);
     }
 

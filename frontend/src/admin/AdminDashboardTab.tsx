@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { getErrorMessage } from "../api/api";
-import { adminApi, formatDate, type AdminDashboard } from "./adminApi";
+import { adminApi, type AdminDashboard } from "./adminApi";
+import { formatDate } from "../utils/dateUtils";
 import RoleBadge from "./RoleBadge";
 
 const AdminDashboardTab = () => {

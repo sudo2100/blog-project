@@ -1,0 +1,23 @@
+# 테스트 전용 설정 (src/test/resources 가 main 의 application.yaml 보다 우선)
+# MySQL 을 켜지 않아도 테스트가 돌도록 H2 메모리 DB 를 쓴다. 테스트가 끝나면 사라진다.
+# 테스트 데이터를 MySQL 에서 직접 보고 싶으면 이 파일을 잠시 지우고(또는 이름 변경) 실행한다.
+spring:
+  datasource:
+    url: jdbc:h2:mem:testdb;MODE=MySQL;DB_CLOSE_DELAY=-1
+    username: sa
+    password:
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    show-sql: false
+  sql:
+    init:
+      mode: never
+
+jwt:
+  secret: dGVzdC1zZWNyZXQta2V5LWZvci1qdW5pdC10ZXN0cy0zMi1ieXRlcy1sb25n
+  expiration-ms: 3600000
+
+admin:
+  username: admin
+  password: admin1234

@@ -1,5 +1,6 @@
 package com.example.blog.post;
 
+import com.example.blog.comment.Comment;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -8,6 +9,8 @@ import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @EntityListeners(AuditingEntityListener.class)
@@ -30,6 +33,10 @@ public class Post {
 
     @CreatedDate
     private LocalDateTime createdAt;
+
+    /** 이 글에 달린 댓글들. 외래 키의 주인은 Comment.post (응답은 PostResponse 로 하므로 JSON 에 나가지 않는다) */
+    @OneToMany(mappedBy = "post")
+    private List<Comment> commentList = new ArrayList<>();
 
     public Post(String title, String content, String writer){
         this.title = title;

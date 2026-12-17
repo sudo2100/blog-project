@@ -2,14 +2,11 @@ package com.example.blog.admin;
 
 import com.example.blog.user.UserResponse;
 import lombok.RequiredArgsConstructor;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.Map;
-import java.util.NoSuchElementException;
 
 /**
  * 관리자 API. /api/admin/** 는 SecurityConfig 에서 hasRole("ADMIN") 으로 보호된다.
@@ -52,15 +49,5 @@ public class AdminController {
     public Map<String, Long> deletePost(@PathVariable Long id) {
         adminService.deletePost(id);
         return Map.of("id", id);
-    }
-
-    @ExceptionHandler(IllegalArgumentException.class)
-    public ResponseEntity<Map<String, String>> badRequest(IllegalArgumentException e) {
-        return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
-    }
-
-    @ExceptionHandler(NoSuchElementException.class)
-    public ResponseEntity<Map<String, String>> notFound(NoSuchElementException e) {
-        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("error", e.getMessage()));
     }
 }
